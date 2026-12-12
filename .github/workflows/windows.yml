@@ -1,0 +1,57 @@
+name: windows
+
+# experimental windows support: bluetooth le only, and no radio on the runner. this
+# checks that harald installs and imports on windows, that the arm gate locks with
+# msvcrt across processes, and that the windows hints and winrt error mapping hold.
+# the full suite stays in ci.yml: its bluetooth classic and linux socket tests are
+# not meant for windows.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    runs-on: windows-latest
+    env:
+      # no test or smoke step may touch the runner's real home
+      HARALD_HOME: ${{ github.workspace }}\.test-home
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          # the same uv as ci.yml: uv.lock is written by this uv
+          version: "0.13.9"
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - name: targeted tests
+        run: >-
+          uv run pytest -q
+          tests/test_windows.py tests/test_arm.py tests/test_hints.py tests/test_ble.py
+      - name: imports
+        run: >-
+          uv run python -c "import harald.arm, harald.ble, harald.cli, harald.server;
+          import harald.arm as a; assert a.fcntl is None and a.msvcrt is not None"
+      # `harald arm` needs a human at a terminal, so the tests cover it, not this
+      - name: cli without the radio
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          uv run harald --version
+          uv run harald --help
+          uv run harald status
+          uv run harald disarm AA:BB:CC:11:22:33
+          uv run harald devices
+          uv run harald demo --plain
+          uv run harald doctor

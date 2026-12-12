@@ -4,7 +4,7 @@
 FROM python:3.13-slim
 
 # pinned to the uv that wrote uv.lock, like ci
-COPY --from=ghcr.io/astral-sh/uv:0.12.9 /uv /bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /bin/uv
 
 WORKDIR /app
 COPY . .

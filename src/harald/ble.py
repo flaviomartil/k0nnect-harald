@@ -4,6 +4,9 @@ The bleak classes are injectable (`scanner_cls`, `client_cls`) so tests and fron
 can swap in fakes. Every write spends the human's arm budget before it reaches the
 device, keyed by the characteristic's real parent service.
 
+On windows (experimental) bleak asks winrt, which reports a gadget out of reach as a
+bare "Unreachable" error rather than a missing device; harald reads it as not found.
+
 On linux bleak asks bluez over the system d-bus. With no system bus, its connect fails
 with a bare FileNotFoundError or ConnectionRefusedError: harald then asks the kernel
 (`btsock.kernel_has_bluetooth`) whether there is any bluetooth here at all.
@@ -38,7 +41,10 @@ _UNAVAILABLE_WORDS = (
     "not authorized",
     "unauthorized",
     "no bluetooth adapters found",
+    "is bluetooth turned on",  # winrt, when its scanner will not start
 )
+# winrt's GattCommunicationStatus.UNREACHABLE, which bleak raises as a BleakError
+_UNREACHABLE = ": unreachable"
 # bluez's own d-bus errors, which bleak raises on linux as BleakDBusError
 _NOT_READY = "org.bluez.Error.NotReady"  # the adapter is off
 _DENIED = ("org.bluez.Error.NotPermitted", "org.bluez.Error.NotAuthorized")
@@ -225,7 +231,9 @@ def _friendly_error(exc: Exception, address: str | None) -> HaraldError | None:
         return BluetoothUnavailable(
             hints.bluetooth_off_message(), hint=hints.bluetooth_off()
         )
-    if isinstance(exc, (BleakDeviceNotFoundError, TimeoutError)):
+    if isinstance(exc, (BleakDeviceNotFoundError, TimeoutError)) or (
+        hints.is_windows() and text.endswith(_UNREACHABLE)
+    ):
         message = f"device {address} not found" if address else "no device found"
         return DeviceNotFound(message, hint=NOT_FOUND_HINT)
     return None

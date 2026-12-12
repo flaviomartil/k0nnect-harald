@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow>=10.1", "numpy>=1.26"]
 # ///
-"""Cut, redact and assemble the readme demo gif (assets/demo.gif).
+"""Cut, redact and assemble the readme demo gif (assets/hardware.gif).
 
 Pipeline: (a) extract the kept beats from the OBS recording, (b) OCR every frame at
 full resolution and paint an opaque palette-coloured box over every bluetooth
@@ -15,7 +15,7 @@ sheets for a human to eyeball.
 
     uv run tools/demo/assemble.py --recording REC --beats beats.json \\
         --title .superpowers/demo/title --outro .superpowers/demo/outro \\
-        --out assets/demo.gif
+        --out assets/hardware.gif
     uv run tools/demo/assemble.py --frames-only --recording REC [--fps 4]
 
 The beats file is JSON: {"fps": 12, "crop": [x, y, w, h], "segments": [...]}, or
@@ -832,7 +832,7 @@ def parse_args(argv=None):
     )
     p.add_argument("--title", type=Path, help="title frames dir (960x600 png, 24 fps)")
     p.add_argument("--outro", type=Path, help="outro frames dir (optional)")
-    p.add_argument("--out", type=Path, help="gif to write, e.g. assets/demo.gif")
+    p.add_argument("--out", type=Path, help="gif to write, e.g. assets/hardware.gif")
     p.add_argument("--work", type=Path, default=WORK, help="scratch and reports")
     p.add_argument("--fps", type=float, help="terminal frame rate (12; 4 frames-only)")
     p.add_argument(

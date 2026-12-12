@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>harald dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#timeline">skip to the timeline</a>
+
+<header class="mast">
+  <div class="mast-name">
+    <span class="wordmark">harald</span>
+    <span class="kana" aria-hidden="true">ハーラル</span>
+    <span class="mast-what">dashboard</span>
+  </div>
+  <nav class="mast-nav" aria-label="sections">
+    <a href="#timeline"><span class="num">一</span> timeline</a>
+    <a href="#devices"><span class="num">二</span> devices</a>
+    <a href="#notes"><span class="num">三</span> notes</a>
+  </nav>
+  <p class="mast-state">
+    <span id="source-tag" class="tag">loading</span>
+    <span class="quiet">read-only · this machine only</span>
+  </p>
+</header>
+
+<main>
+  <p id="fatal" class="fatal" role="alert" hidden></p>
+
+  <dl class="figures" id="figures" aria-label="at a glance"></dl>
+
+  <section id="timeline" aria-labelledby="h-timeline">
+    <div class="section-head">
+      <h2 id="h-timeline"><span class="num">一</span> timeline</h2>
+      <p id="timeline-lede" class="lede"></p>
+    </div>
+    <ul id="warnings" class="warnings" hidden></ul>
+
+    <div class="toolbar" role="group" aria-label="timeline filters">
+      <label class="field grow">
+        <span class="label">find</span>
+        <input id="ev-search" type="search" placeholder="op, uuid, handle or bytes, e.g. notify ffe2 or 7e 07" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="field">
+        <span class="label">direction</span>
+        <div class="segmented" id="f-dir" role="group" aria-label="direction">
+          <button type="button" data-value="" aria-pressed="true">both</button>
+          <button type="button" data-value="out" aria-pressed="false">phone → device</button>
+          <button type="button" data-value="in" aria-pressed="false">device → phone</button>
+        </div>
+      </div>
+      <label class="field">
+        <span class="label">connection</span>
+        <select id="f-conn"><option value="">all</option></select>
+      </label>
+      <div class="field">
+        <span class="label">zoom</span>
+        <div class="segmented">
+          <button type="button" id="zoom-out" aria-label="zoom out">−</button>
+          <button type="button" id="zoom-in" aria-label="zoom in">+</button>
+          <button type="button" id="zoom-fit">fit</button>
+        </div>
+      </div>
+    </div>
+    <div class="chips" id="f-ops" role="group" aria-label="operations"></div>
+
+    <figure class="chart">
+      <div class="chart-wrap" id="chart-wrap">
+        <canvas id="chart" tabindex="0" role="img" aria-label="events over time, one lane per characteristic or channel. arrow keys step through events, plus and minus zoom."></canvas>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+      <div class="overview-wrap">
+        <canvas id="overview" aria-hidden="true"></canvas>
+      </div>
+      <figcaption>
+        <span class="key"><i class="swatch out"></i>phone → device, drawn upward</span>
+        <span class="key"><i class="swatch in"></i>device → phone, drawn downward</span>
+        <span class="quiet">a taller mark is a longer payload. drag to pan, ctrl or ⌘ + scroll (or pinch) to zoom, double-click to zoom in, drag the strip below to jump.</span>
+      </figcaption>
+    </figure>
+
+    <div class="split">
+      <div class="pane">
+        <div class="pane-head">
+          <h3>events in view</h3>
+          <span id="ev-count" class="quiet"></span>
+        </div>
+        <div class="table-scroll" id="ev-scroll">
+          <table class="events">
+            <thead>
+              <tr><th>#</th><th>time</th><th></th><th>op</th><th>target</th><th class="r">len</th><th>bytes</th></tr>
+            </thead>
+            <tbody id="ev-rows"></tbody>
+          </table>
+          <p id="ev-empty" class="empty" hidden>no events match. clear the filters or zoom out.</p>
+        </div>
+      </div>
+      <aside class="pane detail" aria-live="polite">
+        <div class="pane-head">
+          <h3 id="detail-title">event</h3>
+          <span class="steps">
+            <button type="button" id="ev-prev" aria-label="previous event">←</button>
+            <button type="button" id="ev-next" aria-label="next event">→</button>
+          </span>
+        </div>
+        <div id="detail-body"><p class="empty">pick a mark or a row to read its bytes.</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="devices" aria-labelledby="h-devices">
+    <div class="section-head">
+      <h2 id="h-devices"><span class="num">二</span> devices</h2>
+      <p class="lede">the library: gadgets whose protocol is written up, each with a standalone driver.</p>
+    </div>
+    <div class="toolbar">
+      <label class="field grow">
+        <span class="label">find</span>
+        <input id="dev-search" type="search" placeholder="name, vendor, uuid, or a word from the protocol" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="field">
+        <span class="label">status</span>
+        <div class="segmented" id="dev-status" role="group" aria-label="status"></div>
+      </div>
+    </div>
+    <ul id="dev-problems" class="warnings" hidden></ul>
+    <div id="dev-list" class="ledger"></div>
+    <p id="dev-empty" class="empty" hidden>no devices match.</p>
+  </section>
+
+  <section id="notes" aria-labelledby="h-notes">
+    <div class="section-head">
+      <h2 id="h-notes"><span class="num">三</span> notes</h2>
+      <p id="notes-lede" class="lede"></p>
+    </div>
+    <div class="toolbar">
+      <label class="field grow">
+        <span class="label">find</span>
+        <input id="note-search" type="search" placeholder="a word, a command, some bytes" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+    <div class="notes-grid">
+      <nav id="note-spaces" class="spaces" aria-label="workspaces"></nav>
+      <div id="note-entries" class="entries"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span id="foot-version">harald</span>
+  <span class="quiet">served from 127.0.0.1. nothing on this page leaves this machine, and nothing here can write.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

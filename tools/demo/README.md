@@ -1,6 +1,10 @@
 # demo gif tooling
 
-how `assets/demo.gif` is made: a blender title, real terminal footage of a claude code session driving sony headphones through harald, and an outro. macos only, because the redaction pass uses apple's vision ocr.
+Run `uv run tools/demo/explorer.py` with librsvg and ImageMagick installed to record `assets/demo.gif` from the offline Textual walkthrough.
+
+## hardware recording
+
+how `assets/hardware.gif` is made: a blender title, real terminal footage of a claude code session driving sony headphones through harald, and an outro. macos only, because the redaction pass uses apple's vision ocr.
 
 ## the scripts
 
@@ -29,7 +33,7 @@ uv run tools/demo/assemble.py --frames-only --recording .superpowers/demo/rec/ta
 uv run tools/demo/assemble.py --recording .superpowers/demo/rec/take.mov \
     --beats .superpowers/demo/work/beats.json \
     --title .superpowers/demo/title --outro .superpowers/demo/outro \
-    --title-start 34 --box-color '#4a4640' --out assets/demo.gif
+    --title-start 34 --box-color '#4a4640' --out assets/hardware.gif
 
 # check the tooling itself
 uv run tools/demo/selftest.py

@@ -2,12 +2,14 @@
 
 Grants live in `$HARALD_HOME/arm.json` (default `~/.harald/arm.json`) so the cli,
 the mcp server and agent-written drivers in other processes all see the same budget.
-Every read-modify-write holds an exclusive `fcntl.flock` on the sibling `arm.lock`.
+Every read-modify-write holds an exclusive lock on the sibling `arm.lock`:
+`fcntl.flock` on a mac or linux, `msvcrt.locking` on its first byte on windows. With
+neither, the gate fails closed: nothing is armed and nothing is written.
 """
 
 from __future__ import annotations
 
-import fcntl
+import errno
 import json
 import os
 import re
@@ -18,6 +20,20 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from harald.errors import WriteDenied
+
+try:  # a mac or linux
+    import fcntl
+except ImportError:  # windows
+    fcntl = None
+try:  # windows
+    import msvcrt
+except ImportError:  # a mac or linux
+    msvcrt = None
+
+# how long windows waits between tries for a lock another process holds, and how many
+# times it retries the rename that a virus scanner or indexer may briefly block
+_LOCK_PAUSE = 0.05
+_REPLACE_TRIES = 20
 
 DFU_UUIDS: frozenset[str] = frozenset(
     {
@@ -121,6 +137,12 @@ def status(*, now: float | None = None) -> list[ArmGrant]:
         return list(grants.values())
 
 
+def display_grant(device: str) -> ArmGrant | None:
+    """Best-effort UI snapshot. Never use a snapshot to authorize a write."""
+    grant = _load(state_path()).get(device_key(device))
+    return grant if grant and grant.live(time.time()) else None
+
+
 def live_grant(device: str, *, now: float | None = None) -> ArmGrant | None:
     """Return the device's live grant without spending from it, or None if unarmed."""
     now = _now(now)
@@ -165,8 +187,8 @@ def _locked_state(now: float) -> Iterator[dict[str, ArmGrant]]:
     """
     path = state_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path.with_name("arm.lock"), "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with open(path.with_name("arm.lock"), "ab") as lock:
+        _lock(lock)
         try:
             grants = {
                 key: grant for key, grant in _load(path).items() if grant.live(now)
@@ -174,7 +196,48 @@ def _locked_state(now: float) -> Iterator[dict[str, ArmGrant]]:
             yield grants
             _save(path, grants)
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            _unlock(lock)
+
+
+def _lock(lock) -> None:
+    """Block until this process holds `lock` exclusively, or raise WriteDenied.
+
+    windows locks a byte range from the file position, so both sides lock byte 0,
+    which may lie past the end of the empty file. `LK_NBLCK` is retried here, since
+    `LK_LOCK` gives up after ten seconds; flock waits as long as it must, and so does
+    this.
+    """
+    if fcntl is not None:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    elif msvcrt is not None:
+        while True:
+            lock.seek(0)
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                return
+            except OSError as exc:
+                # Only retry contention. Fail closed on a bad handle or I/O failure.
+                if exc.errno not in (
+                    errno.EACCES,
+                    errno.EAGAIN,
+                    getattr(errno, "EDEADLK", 36),
+                    36,
+                ):
+                    raise
+                time.sleep(_LOCK_PAUSE)
+    else:
+        raise WriteDenied(
+            "writes are locked: this platform cannot lock harald's arm state",
+            hint="run harald on macos, linux or windows",
+        )
+
+
+def _unlock(lock) -> None:
+    if fcntl is not None:
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    elif msvcrt is not None:
+        lock.seek(0)
+        msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def _load(path: Path) -> dict[str, ArmGrant]:
@@ -188,4 +251,18 @@ def _load(path: Path) -> dict[str, ArmGrant]:
 def _save(path: Path, grants: dict[str, ArmGrant]) -> None:
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps({key: asdict(g) for key, g in grants.items()}, indent=2))
-    os.replace(tmp, path)
+    _replace(tmp, path)
+
+
+def _replace(tmp: Path, path: Path) -> None:
+    """`os.replace`, retried briefly on windows, where a virus scanner or the search
+    indexer may hold `path` open for a moment and the rename fails with
+    PermissionError. Elsewhere the first failure is raised."""
+    for attempt in range(_REPLACE_TRIES):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if msvcrt is None or attempt == _REPLACE_TRIES - 1:
+                raise
+            time.sleep(_LOCK_PAUSE)

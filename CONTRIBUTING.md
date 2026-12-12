@@ -6,6 +6,11 @@ nothing. bug fixes and clearer docs are welcome too.
 
 ## adding a device
 
+run `uv run harald device init` to start the wizard. check your entry with
+`uv run harald device validate` and `uv run harald device test` before trying it
+on hardware. see the [walkthrough](docs/contributing-devices.md). first time
+here? try one of the [starter tasks](ROADMAP.md#starter-tasks).
+
 each device is one folder, `devices/<slug>/`. the slug uses lowercase letters, digits
 and hyphens, for example `demo-lamp`. the folder holds three files:
 

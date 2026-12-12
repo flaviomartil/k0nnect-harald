@@ -4,6 +4,8 @@
 
 <p align="center">
   <a href="https://pypi.org/project/harald/"><img alt="pypi" src="https://img.shields.io/pypi/v/harald?style=flat&label=pypi&labelColor=2b2b2b&color=c8102e"></a>
+  <a href="https://github.com/k0nnect/harald/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/k0nnect/harald/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/k0nnect/harald/blob/main/pyproject.toml"><img alt="python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-2b4bd8?labelColor=2b2b2b"></a>
   <a href="#四-agent-setup"><img alt="works with: claude code · codex · cursor" src="https://img.shields.io/badge/works%20with-claude%20code%20%C2%B7%20codex%20%C2%B7%20cursor-2b4bd8?style=flat&labelColor=2b2b2b"></a>
   <a href="#三-devices"><img alt="devices: 1 decoded" src="https://img.shields.io/badge/devices-1%20decoded-4a4640?style=flat&labelColor=2b2b2b"></a>
   <a href="https://github.com/k0nnect/harald/blob/main/LICENSE"><img alt="license: mit" src="https://img.shields.io/badge/license-mit-4a4640?style=flat&labelColor=2b2b2b"></a>
@@ -18,9 +20,19 @@
   <a href="#七-contributing-a-device">add your device</a>
 </p>
 
-![a claude code session uses harald to find a sony wh-1000xm5's control channel over bluetooth classic, is refused until a human arms the headphones, then turns noise cancelling on and reads the battery](assets/demo.gif)
+**try harald offline** · explore three simulated devices, inspect their services and read a battery level. no radio, pairing or agent needed.
 
-**fig. 1** · claude + harald find a sony wh-1000xm5's control channel over bluetooth classic, wait for you to arm it, then turn noise cancelling on. real hardware, sped up.
+```sh
+uvx --from git+https://github.com/k0nnect/harald@v0.3.0 harald demo
+```
+
+![harald demo showing the simulated greenhouse sensor, speaker and light in the terminal](assets/demo.gif)
+
+use the arrows to select a device, enter to inspect it and q to quit.
+[watch the real sony headphones demo](https://github.com/k0nnect/harald/blob/main/assets/hardware.gif) ·
+[quick start](https://k0nnect.github.io/harald/) ·
+[changelog](https://github.com/k0nnect/harald/blob/main/CHANGELOG.md) ·
+[roadmap](https://github.com/k0nnect/harald/blob/main/ROADMAP.md)
 
 ## 一 how it works
 
@@ -41,6 +53,10 @@ you need [uv](https://docs.astral.sh/uv/). then:
 uv tool install harald
 ```
 
+for the github release with the explorer and dashboard, use
+`uv tool install git+https://github.com/k0nnect/harald@v0.3.0`.
+from a checkout, run `uv sync --locked` and prefix commands with `uv run`.
+
 that puts `harald` on your path for the commands below. if your shell can't find it,
 run `uv tool update-shell`. to try harald without installing it, run
 `uvx harald --help`: uvx fetches harald and runs it once. tested on mac; linux is
@@ -58,6 +74,10 @@ two optional tools, for the steps that need them:
 harald also works without an agent:
 
 ```text
+harald demo                          explore simulated devices offline
+harald tui                           scan for nearby ble devices and inspect one
+harald doctor                        check your setup (add --scan to test the radio)
+harald dashboard [capture]           browse the library, notes and a timeline locally
 harald scan                          list bluetooth le devices nearby
 harald connect <address>             list a device's services and characteristics
 harald read <address> <char>         read a characteristic once
@@ -70,6 +90,18 @@ harald drive <slug> <command>        run a library device's driver
 
 `harald --help` lists the rest, and [bluetooth classic](#五-bluetooth-classic) has
 the commands for classic gadgets.
+
+**explorer and dashboard**
+
+in `harald tui`, r refreshes and a toggles automatic scanning. enter briefly connects
+to the selected device and reads its standard battery level when available. both the
+explorer and [local dashboard](https://github.com/k0nnect/harald/blob/main/docs/dashboard.md)
+are read-only. keep the dashboard url private and use ctrl-c to stop the server.
+
+**windows (experimental)**
+
+bluetooth le only. see the [windows guide](https://github.com/k0nnect/harald/blob/main/docs/windows.md)
+for setup and limits. real hardware testing is still needed.
 
 **linux (experimental)**
 
@@ -100,7 +132,11 @@ if you run it on linux, tell us how it went in an issue.
 | device | what harald found | status |
 | :--- | :--- | :--- |
 | sony wh-1000xm5 headphones | noise cancelling, ambient and battery over bluetooth classic | decoded |
+| environmental sensor | standard ble temperature and humidity, awaiting hardware tests | in progress |
 | your device | open a pull request with its `device.toml`, `protocol.md` and `driver.py` | wanted |
+
+search with `harald devices sony` or `harald devices --transport ble`.
+inspect the sensor with `harald device environmental-sensor`.
 
 each decoded device lives in
 [`devices/`](https://github.com/k0nnect/harald/tree/main/devices) with its protocol
@@ -283,6 +319,11 @@ else's devices.
   keys never go in the library; they stay in your own `harald-work/` folder.
 
 ## 七 contributing a device
+
+run `harald device init` in a checkout to start a new entry.
+`harald device validate` checks metadata and files. `harald device test` adds
+offline checks without running contributed code. see the
+[device guide](https://github.com/k0nnect/harald/blob/main/docs/contributing-devices.md).
 
 cracked a gadget? your agent's work is in `harald-work/<slug>/`. turn it into
 `devices/<slug>/` with a `device.toml`, `protocol.md` and `driver.py`, then open a pull

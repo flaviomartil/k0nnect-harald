@@ -31,7 +31,7 @@ from typing import Any, TypeVar
 
 from bleak.exc import BleakError
 
-from harald import __version__, arm, ble, classic, hints, library, workspace
+from harald import __version__, arm, ble, classic, contribute, hints, library, workspace
 from harald.apk import analyze_apk
 from harald.capture.timeline import build_timeline, render
 from harald.errors import HaraldError, LibraryError
@@ -311,10 +311,40 @@ def _apk(args: argparse.Namespace) -> int:
     return 0
 
 
+def _explore(args: argparse.Namespace) -> int:
+    demo = args.command == "demo"
+    if not (sys.stdin.isatty() and sys.stdout.isatty()) or getattr(
+        args, "plain", False
+    ):
+        if demo:
+            from harald.explorer import plain_demo
+
+            return plain_demo()
+        raise HaraldError(
+            "harald tui needs a terminal", hint="use harald scan or harald demo --plain"
+        )
+    from harald.tui import Explorer
+
+    Explorer(demo=demo).run()
+    return 0
+
+
+def _dashboard(args: argparse.Namespace) -> int:
+    from harald import dashboard
+
+    if not 0 <= args.port <= 65535:
+        raise ValueError("port must be between 0 and 65535")
+    return dashboard.run(args.capture, port=args.port, open_browser=not args.no_open)
+
+
 def _devices(args: argparse.Namespace) -> int:
-    metas = library.list_devices()
+    metas = contribute.filtered(args)
     if not metas:
-        print("the device library is empty")
+        print(
+            "no entries match"
+            if args.query or args.transport or args.status
+            else "the device library is empty"
+        )
         return 0
     width = max(len("slug"), *(len(m.slug) for m in metas))
     print(f"{'slug':<{width}}  {'status':<11}  {'transport':<9}  name")
@@ -452,6 +482,33 @@ def _build_parser() -> argparse.ArgumentParser:
         cmd = group.add_parser(name, help=summary, description=summary)
         cmd.set_defaults(func=func)
         return cmd
+
+    from harald import doctor
+
+    demo = command("demo", _explore, "explore simulated BLE devices offline")
+    demo.add_argument(
+        "--plain",
+        action="store_true",
+        help="print the walkthrough without a terminal UI",
+    )
+    command("tui", _explore, "open the read-only live BLE explorer")
+    check = command("doctor", doctor.run, "check the installation and optional tools")
+    check.add_argument(
+        "--scan",
+        action="store_true",
+        help="also check Bluetooth access with a 3 second scan",
+    )
+    check.add_argument(
+        "--json", action="store_true", help="emit machine-readable results"
+    )
+    dashboard = command(
+        "dashboard", _dashboard, "explore the library and a capture in a local browser"
+    )
+    dashboard.add_argument("capture", nargs="?", type=Path)
+    dashboard.add_argument("--port", type=int, default=0)
+    dashboard.add_argument(
+        "--no-open", action="store_true", help="print the URL without opening a browser"
+    )
 
     scan = command("scan", _scan, "list bluetooth le devices nearby, strongest first")
     scan.add_argument(
@@ -620,10 +677,10 @@ def _build_parser() -> argparse.ArgumentParser:
     apk = command("apk", _apk, "statically analyze a vendor android app on disk")
     apk.add_argument("path", help="an .apk, .xapk or .apks file")
 
-    command("devices", _devices, "list the device library")
+    devices = command("devices", _devices, "list the device library")
 
     device = command("device", _device, "show one device library entry")
-    device.add_argument("slug")
+    contribute.register(devices, device, _devices, _device)
 
     drive = command("drive", _drive, "run a library device's driver with uv")
     drive.add_argument("slug")

@@ -168,7 +168,8 @@ def test_readme_claims_tested_on_mac_and_linux_experimental():
     text = " ".join(README.read_text(encoding="utf-8").lower().split())
     assert "tested on mac; linux is experimental" in text
     assert EXPERIMENTAL in text
-    assert "windows" not in text
+    assert "**windows (experimental)** bluetooth le only" in text
+    assert "real hardware testing is still needed" in text
 
 
 def test_install_has_a_linux_part():

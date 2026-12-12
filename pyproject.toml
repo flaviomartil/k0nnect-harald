@@ -16,6 +16,7 @@ dependencies = [
     "cryptography>=44",
     "pyobjc-framework-IOBluetooth>=11; sys_platform == 'darwin'",
     "dbus-fast>=2; sys_platform == 'linux'",
+    "textual>=8.2.8,<9",
 ]
 
 [project.urls]
@@ -55,7 +56,7 @@ replacement = '\1https://raw.githubusercontent.com/k0nnect/harald/main/assets/'
 
 [tool.hatch.build.targets.sdist]
 # the demo gif and the tooling that makes it are for the repo page, not the package
-exclude = ["/assets/demo.gif", "/tools"]
+exclude = ["/assets/*.gif", "/tools"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/harald"]

@@ -1,0 +1,7 @@
+name = "Environmental sensor"
+vendor = "Bluetooth SIG profile"
+status = "in progress"
+transport = "ble"
+key_scope = "none"
+service_uuids = ["0000181a-0000-1000-8000-00805f9b34fb"]
+summary = "read standard temperature and humidity characteristics, pending hardware verification"

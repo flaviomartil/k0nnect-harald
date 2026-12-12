@@ -57,7 +57,7 @@ _CODES = {
     errno.EADDRNOTAVAIL: "bluetooth_off",
     errno.ENETDOWN: "bluetooth_off",
     _ERFKILL: "bluetooth_off",
-    errno.EHOSTDOWN: "not_connected",
+    getattr(errno, "EHOSTDOWN", 112): "not_connected",  # absent on some Windows builds
     errno.EHOSTUNREACH: "not_connected",
     errno.EBUSY: "busy",
     errno.EADDRINUSE: "busy",

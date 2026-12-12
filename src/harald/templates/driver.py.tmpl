@@ -127,6 +127,11 @@ $cli_code
 
 def bluetooth_off() -> tuple[str, str]:
     """The error and hint for bluetooth that is off or out of reach, for this os."""
+    if sys.platform == "win32":
+        return (
+            "bluetooth is off or this computer has no bluetooth le adapter",
+            "turn bluetooth on in settings > bluetooth & devices",
+        )
     if sys.platform == "linux":
         return (
             "bluetooth is off or bluetoothd is not running",
