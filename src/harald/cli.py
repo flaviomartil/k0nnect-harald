@@ -485,18 +485,18 @@ def _build_parser() -> argparse.ArgumentParser:
 
     from harald import doctor
 
-    demo = command("demo", _explore, "explore simulated BLE devices offline")
+    demo = command("demo", _explore, "explore simulated ble devices offline")
     demo.add_argument(
         "--plain",
         action="store_true",
-        help="print the walkthrough without a terminal UI",
+        help="print the walkthrough without a terminal ui",
     )
-    command("tui", _explore, "open the read-only live BLE explorer")
+    command("tui", _explore, "open the read-only live ble explorer")
     check = command("doctor", doctor.run, "check the installation and optional tools")
     check.add_argument(
         "--scan",
         action="store_true",
-        help="also check Bluetooth access with a 3 second scan",
+        help="also check bluetooth access with a 3 second scan",
     )
     check.add_argument(
         "--json", action="store_true", help="emit machine-readable results"
@@ -507,7 +507,7 @@ def _build_parser() -> argparse.ArgumentParser:
     dashboard.add_argument("capture", nargs="?", type=Path)
     dashboard.add_argument("--port", type=int, default=0)
     dashboard.add_argument(
-        "--no-open", action="store_true", help="print the URL without opening a browser"
+        "--no-open", action="store_true", help="print the url without opening a browser"
     )
 
     scan = command("scan", _scan, "list bluetooth le devices nearby, strongest first")

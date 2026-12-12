@@ -1,7 +1,7 @@
-## What changes for users?
+## what changes for users?
 
-## Verification
+## verification
 
-- [ ] Ran `uv run pytest -q` and `uv run ruff check`
-- [ ] For device entries, ran `uv run harald device test` and reviewed all files for personal identifiers, captures and keys
-- [ ] Listed hardware and operating systems actually tested, distinguishing simulations
+- [ ] ran `uv run pytest -q` and `uv run ruff check`
+- [ ] for device entries, ran `uv run harald device test` and reviewed all files for personal identifiers, captures and keys
+- [ ] listed hardware and operating systems actually tested, distinguishing simulations

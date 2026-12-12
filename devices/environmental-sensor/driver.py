@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["bleak>=3.0"]
 # ///
-"""Read a standard BLE environmental sensor by explicit address."""
+"""read a standard ble environmental sensor by explicit address."""
 
 import argparse
 import asyncio
@@ -45,7 +45,7 @@ async def read(address):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("address", help="device address or UUID from harald scan")
+    parser.add_argument("address", help="device address or uuid from harald scan")
     args = parser.parse_args()
     try:
         readings = asyncio.run(read(args.address))

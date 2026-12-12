@@ -23,7 +23,7 @@ def clean(value):
 def label(device):
     strength = max(1, min(5, (100 + device.rssi) // 10))
     return Text.assemble(
-        (clean(device.name or "Unnamed")[:18].ljust(19), "bold"),
+        (clean(device.name or "unnamed")[:18].ljust(19), "bold"),
         ("▮" * strength + "·" * (5 - strength), "#d69f72"),
         f" {device.rssi:>4}",
     )
@@ -54,9 +54,9 @@ class Explorer(App):
     Footer { background: #2b2b2b; }
     """
     BINDINGS = [  # noqa: RUF012 - Textual declares a class-level list
-        ("r", "refresh_devices", "Refresh"),
-        ("a", "auto", "Auto"),
-        ("q", "quit", "Quit"),
+        ("r", "refresh_devices", "refresh"),
+        ("a", "auto", "auto"),
+        ("q", "quit", "quit"),
     ]
 
     def __init__(self, demo=False):
@@ -69,10 +69,10 @@ class Explorer(App):
         self.round = 0
 
     def compose(self) -> ComposeResult:
-        mode = "OFFLINE DEMO   /   SIMULATED" if self.demo else "LIVE BLE"
-        yield Static(f"  H A R A L D     /     {mode}     /     READ ONLY", id="brand")
+        mode = "offline demo   /   simulated" if self.demo else "live ble"
+        yield Static(f"  h a r a l d     /     {mode}     /     read only", id="brand")
         yield Static(
-            "↑ ↓  Choose a device    Enter  Inspect services    Tab  Scroll details",
+            "↑ ↓  choose a device    enter  inspect services    tab  scroll details",
             id="guide",
         )
         with Horizontal():
@@ -86,9 +86,9 @@ class Explorer(App):
 
     def on_mount(self):
         self.nearby = self.query_one(OptionList)
-        self.nearby.border_title = " Nearby · dBm "
-        self.query_one("#panel").border_title = " Inspector "
-        self.query_one(Log).border_title = " Activity "
+        self.nearby.border_title = " nearby · dBm "
+        self.query_one("#panel").border_title = " inspector "
+        self.query_one(Log).border_title = " activity "
         self.nearby.focus()
         self.set_interval(8, self.tick_scan)
         if not self.demo:
@@ -109,9 +109,9 @@ class Explorer(App):
     def action_auto(self):
         self.auto = not self.auto
         self.nearby.border_title = (
-            " Nearby · auto 8s " if self.auto else " Nearby · dBm "
+            " nearby · auto 8s " if self.auto else " nearby · dBm "
         )
-        self.log_event("Auto refresh enabled" if self.auto else "Auto refresh paused")
+        self.log_event("auto refresh enabled" if self.auto else "auto refresh paused")
 
     def action_refresh_devices(self):
         if not self.busy:
@@ -127,15 +127,15 @@ class Explorer(App):
     def failure(self, exc):
         message = clean(f"{str(exc) or type(exc).__name__} {getattr(exc, 'hint', '')}")
         self.log_event(message)
-        self.query_one("#guide", Static).update(Text("Press R to retry · " + message))
+        self.query_one("#guide", Static).update(Text("press r to retry · " + message))
 
     @work
     async def scan_devices(self):
         try:
             self.log_event(
-                "Loading simulated advertisements"
+                "loading simulated advertisements"
                 if self.demo
-                else "Scanning for 4 seconds…"
+                else "scanning for 4 seconds…"
             )
             if self.demo:
                 devices = [
@@ -164,9 +164,9 @@ class Explorer(App):
                 if d.address in self.snapshots
             }
             self.show_device()
-            self.log_event(f"{len(devices)} nearby · select a device and press Enter")
+            self.log_event(f"{len(devices)} nearby · select a device and press enter")
             self.query_one("#guide", Static).update(
-                "↑ ↓  Choose a device    Enter  Inspect services    Tab  Scroll details"
+                "↑ ↓  choose a device    enter  inspect services    tab  scroll details"
             )
         except (ble.BleakError, HaraldError, OSError, RuntimeError, ValueError) as exc:
             self.failure(exc)
@@ -178,7 +178,7 @@ class Explorer(App):
 
     def show_grant(self):
         device = self.selected
-        text = "Simulated · writes disabled" if self.demo else "No write grant"
+        text = "simulated · writes disabled" if self.demo else "no write grant"
         if device and not self.demo:
             try:
                 grant = arm.display_grant(device.address)
@@ -186,9 +186,9 @@ class Explorer(App):
                     expiry = datetime.fromtimestamp(grant.expires_at).strftime(
                         "%H:%M:%S"
                     )
-                    text = f"CLI grant · {grant.writes_left} writes until {expiry}"
+                    text = f"cli grant · {grant.writes_left} writes until {expiry}"
             except (OSError, ValueError, KeyError, TypeError, OverflowError):
-                text = "Grant state unavailable"
+                text = "grant state unavailable"
         self.query_one("#grant", Static).update(text if device else "")
 
     def show_device(self):
@@ -198,15 +198,15 @@ class Explorer(App):
         title = self.query_one("#name", Static)
         details = self.query_one("#details", Static)
         if not device:
-            title.update("No devices found")
-            details.update("Press R to scan again.")
+            title.update("no devices found")
+            details.update("press r to scan again.")
             return
-        title.update(clean(f"{device.name or 'Unnamed'}  ·  {device.address}"))
+        title.update(clean(f"{device.name or 'unnamed'}  ·  {device.address}"))
         snapshot = self.snapshots.get(device.address)
         if snapshot:
-            body = Text("\nDisconnected · last inspection\n", style="#dec7a4")
+            body = Text("\ndisconnected · last inspection\n", style="#dec7a4")
             for line in snapshot.lines():
-                if line.startswith("Battery   "):
+                if line.startswith("battery   "):
                     filled = round(snapshot.battery / 5)
                     body.append(
                         "━" * filled + "┄" * (20 - filled) + "  " + line + "\n",
@@ -222,9 +222,9 @@ class Explorer(App):
             details.update(body)
         else:
             details.update(
-                "\nAdvertised services\n"
-                + ("\n".join(device.service_uuids) or "None listed")
-                + "\n\nPress Enter to inspect services and read the standard battery level if available."
+                "\nadvertised services\n"
+                + ("\n".join(device.service_uuids) or "none listed")
+                + "\n\npress enter to inspect services and read the standard battery level if available."
             )
 
     def on_option_list_option_selected(self):
@@ -235,9 +235,9 @@ class Explorer(App):
     @work
     async def inspect_device(self, device):
         try:
-            self.log_event(f"Connecting to {device.name or device.address}…")
+            self.log_event(f"connecting to {device.name or device.address}…")
             self.query_one("#guide", Static).update(
-                "Inspecting services…  The connection closes automatically."
+                "inspecting services…  the connection closes automatically."
             )
             if self.demo:
                 await asyncio.sleep(0.15)
@@ -252,7 +252,7 @@ class Explorer(App):
             )
             self.show_device()
             self.query_one("#guide", Static).update(
-                "Tab  Focus details    ↑ ↓  Scroll    R  Refresh nearby devices"
+                "tab  focus details    ↑ ↓  scroll    r  refresh nearby devices"
             )
         except (ble.BleakError, HaraldError, OSError, RuntimeError, ValueError) as exc:
             self.failure(exc)

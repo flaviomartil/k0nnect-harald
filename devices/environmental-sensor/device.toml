@@ -1,5 +1,5 @@
-name = "Environmental sensor"
-vendor = "Bluetooth SIG profile"
+name = "environmental sensor"
+vendor = "bluetooth sig profile"
 status = "in progress"
 transport = "ble"
 key_scope = "none"

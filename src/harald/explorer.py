@@ -20,13 +20,13 @@ class Snapshot:
 
     def lines(self):
         if self.battery is not None:
-            yield f"Battery   {self.battery}%"
+            yield f"battery   {self.battery}%"
         for service in self.services:
             yield ""
-            yield uuidstr_to_str(service.uuid)
+            yield uuidstr_to_str(service.uuid).lower()
             yield service.uuid
             for char in service.chars:
-                yield f"  {char.handle:04x}  {uuidstr_to_str(char.uuid)}"
+                yield f"  {char.handle:04x}  {uuidstr_to_str(char.uuid).lower()}"
                 yield f"        {', '.join(char.properties)}"
                 yield f"        {char.uuid}"
 
@@ -44,24 +44,24 @@ def sample(name, number, signal, battery, profiles):
             )
         )
     info = ble.DeviceInfo(
-        f"DEMO-{number:02}", name, signal, [s.uuid for s in services], {}
+        f"demo-{number:02}", name, signal, [s.uuid for s in services], {}
     )
     return info, Snapshot(services, battery)
 
 
 SAMPLES = [
-    sample("Greenhouse", 1, -42, 87, [("181a", ["2a6e", "2a6f"]), ("180f", ["2a19"])]),
-    sample("Studio speaker", 2, -59, 64, [("180f", ["2a19"]), ("180a", ["2a29"])]),
-    sample("Hall light", 3, -78, None, [("180a", ["2a24", "2a26"])]),
+    sample("greenhouse", 1, -42, 87, [("181a", ["2a6e", "2a6f"]), ("180f", ["2a19"])]),
+    sample("studio speaker", 2, -59, 64, [("180f", ["2a19"]), ("180a", ["2a29"])]),
+    sample("hall light", 3, -78, None, [("180a", ["2a24", "2a26"])]),
 ]
 
 
 def plain_demo():
-    print("HARALD  /  OFFLINE DEMO  /  simulated devices, no radio access")
+    print("harald  /  offline demo  /  simulated devices, no radio access")
     for device, snapshot in SAMPLES:
         print(f"\n{device.name}   {device.rssi} dBm   read only")
         print("\n".join(snapshot.lines()))
-    print("\nRun harald demo in a terminal to explore. Use harald tui for live BLE.")
+    print("\nrun harald demo in a terminal to explore. use harald tui for live ble.")
     return 0
 
 

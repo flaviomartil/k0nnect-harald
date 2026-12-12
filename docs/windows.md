@@ -23,7 +23,7 @@ us how it went in an issue.
 ## install
 
 ```
-uv tool install git+https://github.com/k0nnect/harald@v0.3.0
+uv tool install harald
 harald --version
 ```
 

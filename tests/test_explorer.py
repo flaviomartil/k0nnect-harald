@@ -19,7 +19,9 @@ def test_offline_cli(monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out)[-1]["status"] == "skip"
     assert cli.main(["demo", "--plain"]) == 0
     out = capsys.readouterr().out
-    assert "Greenhouse" in out and "87%" in out
+    assert "dBm" in out
+    assert out.replace("dBm", "").islower()
+    assert "greenhouse" in out and "87%" in out
     scan.assert_not_called()
     scan.side_effect = OSError("offline")
     assert cli.main(["doctor", "--scan"]) == 1
@@ -37,12 +39,14 @@ async def test_walkthrough(monkeypatch, harald_home):
         await pilot.pause()
         await pilot.press("down", "enter")
         await app.workers.wait_for_complete()
-        assert app.snapshots["DEMO-02"].battery == 64
+        for widget in ("brand", "guide", "name", "grant", "details"):
+            assert str(app.query_one(f"#{widget}", Static).content).islower()
+        assert app.snapshots["demo-02"].battery == 64
         assert "64%" in str(app.query_one("#details", Static).content)
         await pilot.resize_terminal(58, 21)
         await pilot.press("a", "r")
         await app.workers.wait_for_complete()
-        assert app.auto and app.selected.address == "DEMO-02"
+        assert app.auto and app.selected.address == "demo-02"
         assert app.selected.rssi == -63
         assert app.query_one("#panel").size.height > 0
     scan.assert_not_called()
@@ -57,7 +61,7 @@ async def test_scan_failure_and_retry(monkeypatch):
     async with app.run_test() as pilot:
         await app.workers.wait_for_complete()
         assert "radio off" in str(app.query_one("#guide", Static).content)
-        arm.arm("DEMO-01", writes=2)
+        arm.arm("demo-01", writes=2)
         await pilot.press("r")
         await app.workers.wait_for_complete()
         assert "2 writes" in str(app.query_one("#grant", Static).content)

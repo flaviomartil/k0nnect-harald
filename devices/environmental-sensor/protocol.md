@@ -1,20 +1,20 @@
 # environmental sensing
 
-This reader targets the standard BLE Environmental Sensing Service (0000181a-0000-1000-8000-00805f9b34fb).
-It has synthetic tests and still needs a hardware report. A proprietary
+this reader targets the standard ble environmental sensing service (0000181a-0000-1000-8000-00805f9b34fb).
+it has synthetic tests and still needs a hardware report. a proprietary
 temperature beacon that only broadcasts manufacturer data will not work.
 
-Use `harald scan`, then `harald drive environmental-sensor <address>` with
-the address or macOS UUID of your own sensor. It connects once, reads each
-supported characteristic and disconnects. It never sends writes.
+use `harald scan`, then `harald drive environmental-sensor <address>` with
+the address or macos uuid of your own sensor. it connects once, reads each
+supported characteristic and disconnects. it never sends writes.
 
-| Characteristic | Little-endian representation | Example |
+| characteristic | little-endian representation | example |
 | --- | --- | --- |
-| Temperature (2a6e) | signed 16-bit hundredths of a degree Celsius | 66 08 = 21.50 °C |
-| Humidity (2a6f) | unsigned 16-bit hundredths of a percent | 94 11 = 45.00% |
+| temperature (2a6e) | signed 16-bit hundredths of a degree celsius | 66 08 = 21.50 °C |
+| humidity (2a6f) | unsigned 16-bit hundredths of a percent | 94 11 = 45.00% |
 
-Values outside the physical range and malformed readings are discarded.
-If several probes exist, the handle identifies the source.
+values outside the physical range and malformed readings are discarded.
+if several probes exist, the handle identifies the source.
 
-See the Bluetooth SIG [Assigned Numbers](https://www.bluetooth.com/specifications/assigned-numbers/)
-and [GATT Specification Supplement](https://www.bluetooth.com/specifications/gss/).
+see the bluetooth sig [assigned numbers](https://www.bluetooth.com/specifications/assigned-numbers/)
+and [gatt specification supplement](https://www.bluetooth.com/specifications/gss/).

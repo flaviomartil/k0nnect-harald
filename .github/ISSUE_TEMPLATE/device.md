@@ -1,18 +1,18 @@
 ---
-name: Device request or hardware report
-about: Suggest a gadget or document a compatibility test
+name: device request or hardware report
+about: suggest a gadget or document a compatibility test
 title: "[device] "
 labels: enhancement
 ---
 
-**Model and firmware** (omit serial numbers)
+**model and firmware** (omit serial numbers)
 
-**System, Harald version and transport** (BLE or Classic)
+**system, harald version and transport** (ble or classic)
 
-**Which feature would you like to use?**
+**which feature would you like to use?**
 
-**What worked on your hardware?** Mention only tests you actually ran.
+**what worked on your hardware?** mention only tests you actually ran.
 
-**Can you help verify a change?**
+**can you help verify a change?**
 
-Please leave out captures, addresses, identifiers, private keys and dashboard URLs.
+please leave out captures, addresses, identifiers, private keys and dashboard urls.

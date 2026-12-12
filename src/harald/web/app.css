@@ -69,7 +69,7 @@ a:hover { color: var(--red); }
 .mast-name { display: flex; align-items: baseline; gap: 12px; }
 .wordmark { font-size: 44px; line-height: 0.9; font-weight: 300; letter-spacing: -0.03em; }
 .kana { color: var(--red); font-size: 15px; letter-spacing: 0.08em; }
-.mast-what { color: var(--muted); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
+.mast-what { color: var(--muted); font-size: 13px; letter-spacing: 0.14em; }
 .mast-nav { display: flex; gap: 26px; font-size: 15px; padding-bottom: 3px; }
 .mast-nav a { text-decoration: none; }
 .mast-state { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 13px; padding-bottom: 3px; }
@@ -92,7 +92,7 @@ a:hover { color: var(--red); }
 .figures { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; border-bottom: 1px solid var(--rule); }
 .figures > div { padding: 20px 20px 18px 0; }
 .figures > div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
-.figures dt { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.figures dt { font-size: 12px; letter-spacing: 0.1em; color: var(--muted); }
 .figures dd { margin: 6px 0 0; font-size: 34px; line-height: 1; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .figures dd small { font-size: 14px; color: var(--muted); letter-spacing: 0; margin-left: 3px; }
 
@@ -101,7 +101,7 @@ a:hover { color: var(--red); }
 section { padding: 44px 0 8px; }
 .section-head { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 8px 40px; align-items: baseline; margin-bottom: 18px; }
 h2 { margin: 0; font-size: 27px; font-weight: 400; letter-spacing: -0.015em; }
-h3 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h3 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; color: var(--muted); }
 .lede { margin: 0; color: var(--muted); max-width: 68ch; }
 
 .warnings { list-style: none; margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid var(--red); background: var(--red-wash); font-size: 13.5px; }
@@ -112,7 +112,7 @@ h3 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-t
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin-bottom: 12px; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field.grow { flex: 1 1 280px; }
-.label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.label { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); }
 
 input[type="search"], select, button {
   font: inherit;
@@ -181,7 +181,7 @@ figcaption { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-top: 10px; f
 
 .table-scroll { max-height: 440px; overflow: auto; }
 table.events { width: 100%; border-collapse: collapse; font: 12.5px/1.4 var(--mono); }
-.events th { position: sticky; top: 0; background: var(--paper); text-align: left; font: 500 11px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 9px 10px 8px 0; border-bottom: 1px solid var(--rule); }
+.events th { position: sticky; top: 0; background: var(--paper); text-align: left; font: 500 11px/1 var(--sans); letter-spacing: 0.1em; color: var(--muted); padding: 9px 10px 8px 0; border-bottom: 1px solid var(--rule); }
 .events td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; vertical-align: baseline; }
 .events td.bytes { max-width: 0; width: 40%; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .events .r { text-align: right; }

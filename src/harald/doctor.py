@@ -24,7 +24,7 @@ def report(probe=False):
     check(
         "system",
         "ok" if supported else "warn",
-        platform.system() + " " + platform.release(),
+        platform.system().lower() + " " + platform.release(),
     )
     check("bleak", "ok", version("bleak"))
     if sys.platform == "linux":
@@ -32,10 +32,10 @@ def report(probe=False):
         check(
             "system bus",
             "ok" if bus else "warn",
-            "socket present" if bus else "check D-Bus and bluetoothd",
+            "socket present" if bus else "check d-bus and bluetoothd",
         )
     if sys.platform == "win32":
-        check("classic", "skip", "Windows supports experimental BLE only")
+        check("classic", "skip", "windows supports experimental ble only")
     try:
         count = len(library.list_devices())
         check("library", "ok" if count else "warn", f"{count} device(s)")
@@ -43,18 +43,18 @@ def report(probe=False):
         check("library", "error", str(exc))
     for tool, purpose in [
         ("uv", "library drivers"),
-        ("jadx", "Android app analysis"),
-        ("idevicebtlogger", "iPhone captures"),
+        ("jadx", "android app analysis"),
+        ("idevicebtlogger", "iphone captures"),
     ]:
         check(tool, "ok" if shutil.which(tool) else "optional", purpose)
     if probe:
         try:
             found = asyncio.run(ble.scan(3))
-            check("BLE scan", "ok", f"{len(found)} advertisements in 3s")
+            check("ble scan", "ok", f"{len(found)} advertisements in 3s")
         except (ble.BleakError, HaraldError, OSError, RuntimeError, ValueError) as exc:
-            check("BLE scan", "error", f"{exc} {getattr(exc, 'hint', '')}".strip())
+            check("ble scan", "error", f"{exc} {getattr(exc, 'hint', '')}".strip())
     else:
-        check("BLE scan", "skip", "run harald doctor --scan to check radio access")
+        check("ble scan", "skip", "run harald doctor --scan to check radio access")
     return checks
 
 

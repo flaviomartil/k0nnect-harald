@@ -366,3 +366,12 @@ def test_descriptions_cover_classic():
     assert _build_parser().description == (
         "work out the bluetooth le and classic protocol of gadgets you own"
     )
+
+
+def test_public_copy_and_dashboard_labels():
+    site = (REPO / "docs/site/index.html").read_text(encoding="utf-8")
+    body = site.split("</style>")[1].split("<script>")[0]
+    copy = re.sub(r"<[^>]*>", "", body).replace("WH-1000XM5", "")
+    assert copy.islower()
+    css = (REPO / "src/harald/web/app.css").read_text(encoding="utf-8")
+    assert not re.search(r"text-transform:\s*(uppercase|capitalize)", css)
