@@ -23,7 +23,7 @@
 **try harald offline** · explore three simulated devices, inspect their services and read a battery level. no radio, pairing or agent needed.
 
 ```sh
-uvx --from git+https://github.com/k0nnect/harald@v0.3.0 harald demo
+uvx harald demo
 ```
 
 ![harald demo showing the simulated greenhouse sensor, speaker and light in the terminal](assets/demo.gif)
@@ -53,14 +53,13 @@ you need [uv](https://docs.astral.sh/uv/). then:
 uv tool install harald
 ```
 
-for the github release with the explorer and dashboard, use
-`uv tool install git+https://github.com/k0nnect/harald@v0.3.0`.
-from a checkout, run `uv sync --locked` and prefix commands with `uv run`.
-
 that puts `harald` on your path for the commands below. if your shell can't find it,
 run `uv tool update-shell`. to try harald without installing it, run
 `uvx harald --help`: uvx fetches harald and runs it once. tested on mac; linux is
 experimental, see below.
+
+already installed? run `uv tool upgrade harald`. from a checkout, run `uv sync --locked`
+and prefix commands with `uv run`.
 
 the first time harald scans, macos asks whether your terminal app may use bluetooth.
 allow it. if you missed the prompt, turn it on in system settings › privacy & security
